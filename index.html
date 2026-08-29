@@ -110,12 +110,6 @@
     margin-bottom: 8px;
   }
 
-  header .sub {
-    font-size: 20px;
-    color: var(--text-dim);
-    letter-spacing: 1px;
-  }
-
   /* the two-box translator grid */
   .grid {
     display: grid;
@@ -226,78 +220,6 @@
       0 0 0 8px var(--border);
   }
 
-  /* rule reference card */
-  .rules {
-    background: var(--panel);
-    border: 4px solid var(--border);
-    box-shadow:
-      0 0 0 4px var(--black),
-      0 0 0 8px var(--border-d),
-      8px 8px 0 0 var(--black);
-    padding: 18px 22px;
-  }
-
-  .rules h2 {
-    font-family: 'Press Start 2P', monospace;
-    font-size: 14px;
-    color: var(--hot);
-    letter-spacing: 1px;
-    margin-bottom: 14px;
-    text-shadow: 2px 2px 0 var(--black);
-  }
-
-  .rules ol {
-    list-style: none;
-    counter-reset: rule;
-  }
-
-  .rules li {
-    counter-increment: rule;
-    font-size: 20px;
-    line-height: 1.4;
-    color: var(--text);
-    padding: 6px 0 6px 36px;
-    position: relative;
-  }
-
-  .rules li::before {
-    content: counter(rule);
-    position: absolute;
-    left: 0;
-    top: 4px;
-    width: 26px;
-    height: 26px;
-    background: var(--border-l);
-    color: var(--black);
-    font-family: 'Press Start 2P', monospace;
-    font-size: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 2px 2px 0 var(--black);
-  }
-
-  .rules .ex {
-    color: var(--hot);
-    font-weight: bold;
-  }
-
-  .rules .arrow {
-    color: var(--text-dim);
-    margin: 0 6px;
-  }
-
-  /* footer */
-  footer {
-    text-align: center;
-    font-size: 18px;
-    color: var(--text-dim);
-    padding-top: 12px;
-    letter-spacing: 1px;
-  }
-
-  footer .dot { color: var(--border-l); }
-
   /* tiny status chip */
   .chip {
     display: inline-block;
@@ -361,7 +283,6 @@
 
   <header>
     <h1>ETH TRANSLATOR</h1>
-    <div class="sub">Thy speaketh / un-speaketh thy tongue</div>
   </header>
 
   <div class="grid">
@@ -395,19 +316,6 @@
     </div>
 
   </div>
-
-  <div class="rules">
-    <h2>RULES OF ETH</h2>
-    <ol>
-      <li>If a word ends in <span class="ex">e</span>, only <span class="ex">th</span> is added. <span class="ex">name</span> <span class="arrow">=&gt;</span> <span class="ex">nameth</span></li>
-      <li>If a word ends in <span class="ex">s</span> (plural), the <span class="ex">s</span> moves to the end of <span class="ex">eth</span>. <span class="ex">Things</span> <span class="arrow">=&gt;</span> <span class="ex">Thingeths</span></li>
-      <li>Every other word just has <span class="ex">eth</span> added to the end. <span class="ex">ball</span> <span class="arrow">=&gt;</span> <span class="ex">balleth</span></li>
-    </ol>
-  </div>
-
-  <footer>
-    ETH v1.0 <span class="dot">*</span> pure black + purple <span class="dot">*</span> 2D pixel
-  </footer>
 
 </div>
 
