@@ -3,53 +3,602 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Eth Translator</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2318181b'/><text x='50' y='70' font-family='Arial' font-size='52' font-weight='700' fill='%23fff' text-anchor='middle'>E</text></svg>">
-<link rel="stylesheet" href="./css/style.css">
+<title>ETH TRANSLATOR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+  /* ============ 2D / BLACK + PURPLE ONLY ============ */
+  :root {
+    --black:        #000000;
+    --ink:          #0a0014;
+    --panel:        #14002a;
+    --panel-2:      #1f0040;
+    --border-d:     #4b0082;
+    --border:       #6a00b8;
+    --border-l:     #8b00ff;
+    --accent:       #b026ff;
+    --hot:          #d060ff;
+    --text:         #e0aaff;
+    --text-dim:     #7a3aa8;
+    --placeholder:  #4a1a78;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%;
+    background: var(--black);
+    color: var(--text);
+    font-family: 'VT323', 'Courier New', monospace;
+    /* crisp 2D pixel rendering */
+    image-rendering: pixelated;
+    image-rendering: -moz-crisp-edges;
+    image-rendering: crisp-edges;
+    -webkit-font-smoothing: none;
+    overflow-x: hidden;
+  }
+
+  /* hard purple scanline overlay — pure 2D, no gradients on content */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        0deg,
+        transparent 0,
+        transparent 2px,
+        rgba(106, 0, 184, 0.05) 2px,
+        rgba(106, 0, 184, 0.05) 4px
+      );
+    z-index: 9999;
+  }
+
+  /* chunky pixel corner blocks — built from box-shadow, no border-radius */
+  .pixel-frame {
+    position: relative;
+    background: var(--panel);
+    border: 4px solid var(--border);
+    /* 2D hard shadow stack — pure black, no blur */
+    box-shadow:
+      0 0 0 4px var(--black),
+      0 0 0 8px var(--border-d),
+      8px 8px 0 0 var(--black);
+  }
+
+  /* page layout */
+  .wrap {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 60px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  /* title bar — flat purple bar with chunky border, no radius */
+  header {
+    background: var(--panel-2);
+    border: 4px solid var(--border-l);
+    box-shadow:
+      0 0 0 4px var(--black),
+      0 0 0 8px var(--border),
+      10px 10px 0 0 var(--black);
+    padding: 18px 20px;
+    text-align: center;
+    position: relative;
+  }
+
+  header h1 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: clamp(18px, 4vw, 34px);
+    letter-spacing: 2px;
+    color: var(--hot);
+    /* crisp 2D outline via layered text-shadow */
+    text-shadow:
+      2px 0 0 var(--black),
+      -2px 0 0 var(--black),
+      0 2px 0 var(--black),
+      0 -2px 0 var(--black),
+      2px 2px 0 var(--black),
+      4px 4px 0 var(--border-d),
+      8px 0 0 var(--border-d),
+      8px 4px 0 var(--border-d);
+    margin-bottom: 8px;
+  }
+
+  header .sub {
+    font-size: 20px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+
+  /* the two-box translator grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 80px 1fr;
+    gap: 0;
+    align-items: stretch;
+  }
+
+  @media (max-width: 720px) {
+    .grid {
+      grid-template-columns: 1fr;
+      grid-template-rows: auto 60px auto;
+    }
+  }
+
+  .box {
+    background: var(--panel);
+    border: 4px solid var(--border);
+    box-shadow:
+      0 0 0 4px var(--black),
+      0 0 0 8px var(--border-d),
+      8px 8px 0 0 var(--black);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .box .head {
+    background: var(--panel-2);
+    border-bottom: 4px solid var(--border);
+    padding: 10px 14px;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    color: var(--hot);
+    letter-spacing: 1.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    text-shadow: 2px 2px 0 var(--black);
+  }
+
+  .box .head .badge {
+    background: var(--border-l);
+    color: var(--black);
+    padding: 4px 8px;
+    font-size: 10px;
+    border: 2px solid var(--black);
+    box-shadow: 0 0 0 2px var(--border-l);
+  }
+
+  .box textarea {
+    flex: 1;
+    min-height: 280px;
+    resize: vertical;
+    background: var(--ink);
+    border: none;
+    color: var(--text);
+    font-family: 'VT323', 'Courier New', monospace;
+    font-size: 24px;
+    line-height: 1.25;
+    padding: 16px 18px;
+    outline: none;
+    caret-color: var(--hot);
+  }
+
+  .box textarea::placeholder {
+    color: var(--placeholder);
+  }
+
+  .box textarea:focus {
+    background: #050010;
+  }
+
+  /* swap column */
+  .swap-col {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .swap-btn {
+    width: 60px;
+    height: 60px;
+    background: var(--panel-2);
+    border: 4px solid var(--border-l);
+    color: var(--hot);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 20px;
+    cursor: pointer;
+    box-shadow:
+      0 0 0 4px var(--black),
+      0 0 0 8px var(--border),
+      6px 6px 0 0 var(--black);
+    transition: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .swap-btn:hover {
+    background: var(--border-l);
+    color: var(--black);
+  }
+
+  .swap-btn:active {
+    transform: translate(4px, 4px);
+    box-shadow:
+      0 0 0 4px var(--black),
+      0 0 0 8px var(--border);
+  }
+
+  /* rule reference card */
+  .rules {
+    background: var(--panel);
+    border: 4px solid var(--border);
+    box-shadow:
+      0 0 0 4px var(--black),
+      0 0 0 8px var(--border-d),
+      8px 8px 0 0 var(--black);
+    padding: 18px 22px;
+  }
+
+  .rules h2 {
+    font-family: 'Press Start 2P', monospace;
+    font-size: 14px;
+    color: var(--hot);
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    text-shadow: 2px 2px 0 var(--black);
+  }
+
+  .rules ol {
+    list-style: none;
+    counter-reset: rule;
+  }
+
+  .rules li {
+    counter-increment: rule;
+    font-size: 20px;
+    line-height: 1.4;
+    color: var(--text);
+    padding: 6px 0 6px 36px;
+    position: relative;
+  }
+
+  .rules li::before {
+    content: counter(rule);
+    position: absolute;
+    left: 0;
+    top: 4px;
+    width: 26px;
+    height: 26px;
+    background: var(--border-l);
+    color: var(--black);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 2px 2px 0 var(--black);
+  }
+
+  .rules .ex {
+    color: var(--hot);
+    font-weight: bold;
+  }
+
+  .rules .arrow {
+    color: var(--text-dim);
+    margin: 0 6px;
+  }
+
+  /* footer */
+  footer {
+    text-align: center;
+    font-size: 18px;
+    color: var(--text-dim);
+    padding-top: 12px;
+    letter-spacing: 1px;
+  }
+
+  footer .dot { color: var(--border-l); }
+
+  /* tiny status chip */
+  .chip {
+    display: inline-block;
+    background: var(--border-d);
+    color: var(--text);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 4px 8px;
+    border: 2px solid var(--black);
+    box-shadow: 0 0 0 2px var(--border-l);
+    letter-spacing: 1px;
+  }
+
+  .chip.live { background: var(--border-l); color: var(--black); }
+
+  /* select-all helper text under boxes */
+  .box .foot {
+    border-top: 2px solid var(--border-d);
+    background: var(--ink);
+    padding: 6px 14px;
+    font-size: 16px;
+    color: var(--text-dim);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .box .foot button {
+    background: transparent;
+    border: 2px solid var(--border-l);
+    color: var(--hot);
+    font-family: 'Press Start 2P', monospace;
+    font-size: 9px;
+    padding: 4px 8px;
+    cursor: pointer;
+    letter-spacing: 1px;
+  }
+
+  .box .foot button:hover {
+    background: var(--border-l);
+    color: var(--black);
+  }
+
+  /* big title pixel decorations — pure 2D blocks at corners */
+  header::before, header::after {
+    content: '';
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    background: var(--hot);
+    box-shadow: 0 0 0 2px var(--black);
+    top: 8px;
+  }
+  header::before { left: 8px; }
+  header::after { right: 8px; }
+</style>
 </head>
 <body>
-<div class="page">
+<div class="wrap">
+
   <header>
-    <h1>Eth Translator</h1>
-    <p class="tagline">English&nbsp;&nbsp;&#8649;&nbsp;&nbsp;Eth</p>
+    <h1>ETH TRANSLATOR</h1>
+    <div class="sub">Thy speaketh / un-speaketh thy tongue</div>
   </header>
 
-  <main class="translator">
-    <div class="pane">
-      <div class="pane-head">
-        <span class="lang" id="leftLang">English</span>
-        <span class="count" id="leftCount">0 words</span>
+  <div class="grid">
+
+    <div class="box">
+      <div class="head">
+        <span id="left-label">ENGLISH</span>
+        <span class="chip" id="left-chip">INPUT</span>
       </div>
-      <textarea id="left" placeholder="Type here..." spellcheck="false" autocomplete="off"></textarea>
-      <div class="pane-foot">
-        <button id="clearBtn" type="button">Clear</button>
+      <textarea id="left" placeholder="Type here..." spellcheck="false"></textarea>
+      <div class="foot">
+        <span id="left-count">0 words</span>
+        <button data-copy="left">COPY</button>
       </div>
     </div>
 
-    <div class="swap">
-      <button id="swapBtn" type="button" title="Swap languages" aria-label="Swap languages">&#8649;</button>
+    <div class="swap-col">
+      <button class="swap-btn" id="swap" title="Swap direction">&#8644;</button>
     </div>
 
-    <div class="pane">
-      <div class="pane-head">
-        <span class="lang" id="rightLang">Eth</span>
-        <span class="count" id="rightCount"></span>
+    <div class="box">
+      <div class="head">
+        <span id="right-label">ETH</span>
+        <span class="chip" id="right-chip">OUTPUT</span>
       </div>
-      <textarea id="right" placeholder="Translation appears here..." spellcheck="false" autocomplete="off" readonly></textarea>
-      <div class="pane-foot">
-        <button id="copyBtn" type="button">Copy</button>
-        <button id="sampleBtn" type="button">Sample</button>
+      <textarea id="right" placeholder="...eth appears here" spellcheck="false"></textarea>
+      <div class="foot">
+        <span id="right-count">0 words</span>
+        <button data-copy="right">COPY</button>
       </div>
     </div>
-  </main>
 
-  <p class="status" id="status"></p>
+  </div>
+
+  <div class="rules">
+    <h2>RULES OF ETH</h2>
+    <ol>
+      <li>If a word ends in <span class="ex">e</span>, only <span class="ex">th</span> is added. <span class="ex">name</span> <span class="arrow">=&gt;</span> <span class="ex">nameth</span></li>
+      <li>If a word ends in <span class="ex">s</span> (plural), the <span class="ex">s</span> moves to the end of <span class="ex">eth</span>. <span class="ex">Things</span> <span class="arrow">=&gt;</span> <span class="ex">Thingeths</span></li>
+      <li>Every other word just has <span class="ex">eth</span> added to the end. <span class="ex">ball</span> <span class="arrow">=&gt;</span> <span class="ex">balleth</span></li>
+    </ol>
+  </div>
 
   <footer>
-    <a href="https://github.com/TheOnly-Coder/ethtranslator" target="_blank" rel="noopener">Source on GitHub</a>
+    ETH v1.0 <span class="dot">*</span> pure black + purple <span class="dot">*</span> 2D pixel
   </footer>
+
 </div>
 
-<script type="module" src="./js/app.js"></script>
+<script>
+// ============================================================
+//  ETH TRANSLATOR CORE LOGIC
+// ============================================================
+
+// Tokenize text into word chunks (letters + internal apostrophes/hyphens)
+// and separators. We transform each word chunk and leave separators alone.
+function translate(text, wordFn) {
+  if (!text) return '';
+  return text.replace(/[a-zA-Z]+(?:['-][a-zA-Z]+)*/g, function (m) {
+    return wordFn(m);
+  });
+}
+
+// Transform a single alphabetic word (no internal separators).
+// dir: 'en' (English->Eth) or 'eth' (Eth->English)
+function transformWord(word, dir) {
+  if (!word) return word;
+  const lower = word.toLowerCase();
+  const isCap = word[0] === word[0].toUpperCase();
+  const isAllCap = word.length > 1 && word === word.toUpperCase();
+
+  let result;
+
+  if (dir === 'en') {
+    // ----- ENGLISH -> ETH -----
+    // Rule 2 (check first): word ends in 's' and length > 1 -> plural
+    //   strip 's', add 'eth', reattach 's'
+    if (lower.length > 1 && lower.endsWith('s')) {
+      result = lower.slice(0, -1) + 'eth' + 's';
+    }
+    // Rule 1: word ends in 'e' -> add only 'th'
+    else if (lower.endsWith('e')) {
+      result = lower + 'th';
+    }
+    // Rule 3: otherwise -> add 'eth'
+    else {
+      result = lower + 'eth';
+    }
+  } else {
+    // ----- ETH -> ENGLISH (reverse) -----
+    // Reverse rule 2: ends in 'eths' -> strip 'eths', reattach 's'
+    if (lower.length > 4 && lower.endsWith('eths')) {
+      result = lower.slice(0, -4) + 's';
+    }
+    // Reverse rule 1 OR rule 3: ends in 'eth'
+    else if (lower.length > 3 && lower.endsWith('eth')) {
+      // Try rule 1 reverse first: strip just 'th'
+      // If remainder ends in 'e', treat as rule 1 forward.
+      const tryTh = lower.slice(0, -2);
+      if (tryTh.endsWith('e')) {
+        result = tryTh;
+      } else {
+        // Rule 3 reverse: strip 'eth' entirely
+        result = lower.slice(0, -3);
+      }
+    } else {
+      // Not a recognizable Eth word; pass through unchanged
+      result = lower;
+    }
+  }
+
+  // Restore case
+  if (isAllCap) result = result.toUpperCase();
+  else if (isCap) result = result[0].toUpperCase() + result.slice(1);
+
+  return result;
+}
+
+function enToEth(text) {
+  return translate(text, function (w) {
+    return transformWord(w, 'en');
+  });
+}
+
+function ethToEn(text) {
+  return translate(text, function (w) {
+    return transformWord(w, 'eth');
+  });
+}
+
+// ============================================================
+//  UI WIRING
+// ============================================================
+
+const leftEl  = document.getElementById('left');
+const rightEl = document.getElementById('right');
+const swapBtn = document.getElementById('swap');
+const leftLabel = document.getElementById('left-label');
+const rightLabel = document.getElementById('right-label');
+const leftChip = document.getElementById('left-chip');
+const rightChip = document.getElementById('right-chip');
+const leftCount = document.getElementById('left-count');
+const rightCount = document.getElementById('right-count');
+
+// direction state: 'en' = left is English, right is Eth
+let direction = 'en';
+
+function renderLabels() {
+  if (direction === 'en') {
+    leftLabel.textContent  = 'ENGLISH';
+    rightLabel.textContent = 'ETH';
+    leftChip.textContent = 'INPUT';
+    rightChip.textContent = 'OUTPUT';
+    leftEl.placeholder  = 'Type here...';
+    rightEl.placeholder = '...eth appears here';
+  } else {
+    leftLabel.textContent  = 'ETH';
+    rightLabel.textContent = 'ENGLISH';
+    leftChip.textContent = 'INPUT';
+    rightChip.textContent = 'OUTPUT';
+    leftEl.placeholder  = 'Type eth here...';
+    rightEl.placeholder = '...english appears here';
+  }
+}
+
+function forwardFn() { return direction === 'en' ? enToEth : ethToEn; }
+
+let lock = false; // prevent feedback loop
+
+function sourceToTarget(srcEl, dstEl) {
+  if (lock) return;
+  lock = true;
+  const src = srcEl.value;
+  const out = forwardFn()(src);
+  dstEl.value = out;
+  lock = false;
+}
+
+function wordCount(s) {
+  const m = s.trim().match(/[a-zA-Z']+/g);
+  return m ? m.length : 0;
+}
+
+function updateCounts() {
+  leftCount.textContent  = wordCount(leftEl.value)  + ' words';
+  rightCount.textContent = wordCount(rightEl.value) + ' words';
+}
+
+// typing in left -> translate to right
+leftEl.addEventListener('input', function () {
+  sourceToTarget(leftEl, rightEl);
+  updateCounts();
+});
+
+// typing in right -> reverse-translate back to left
+rightEl.addEventListener('input', function () {
+  if (lock) return;
+  lock = true;
+  const src = rightEl.value;
+  const out = (direction === 'en' ? ethToEn : enToEth)(src);
+  leftEl.value = out;
+  lock = false;
+  updateCounts();
+});
+
+// swap direction
+swapBtn.addEventListener('click', function () {
+  direction = direction === 'en' ? 'eth' : 'en';
+  renderLabels();
+  // re-run from whichever side has content (prefer left)
+  if (leftEl.value) {
+    sourceToTarget(leftEl, rightEl);
+  } else if (rightEl.value) {
+    // swap the existing content over to left and re-run
+    leftEl.value = rightEl.value;
+    rightEl.value = '';
+    sourceToTarget(leftEl, rightEl);
+  }
+  updateCounts();
+});
+
+// copy buttons
+document.querySelectorAll('[data-copy]').forEach(function (btn) {
+  btn.addEventListener('click', function () {
+    const id = btn.getAttribute('data-copy');
+    const el = document.getElementById(id);
+    el.select();
+    el.setSelectionRange(0, 99999);
+    navigator.clipboard && navigator.clipboard.writeText(el.value);
+  });
+});
+
+// init
+renderLabels();
+updateCounts();
+// expose for tests
+window.__ETH = { enToEth: enToEth, ethToEn: ethToEn, transformWord: transformWord };
+</script>
 </body>
 </html>
