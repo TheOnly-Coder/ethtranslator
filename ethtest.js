@@ -12,6 +12,7 @@ import { translate, loadDictionary } from './js/translator.js';
       ['quick', 'toEth', 'quicketh'], ['over', 'toEth', 'overeth'], ['lazy', 'toEth', 'lazyeth'],
       ['us', 'toEth', 'useth'], ['is', 'toEth', 'iseth'], ['Hello, World!', 'toEth', 'Helloeth, Worldeth!'],
       ['foxes', 'toEth', 'foxeths'], ['cities', 'toEth', 'citieths'], ['classes', 'toEth', 'classeths'],
+      ['has', 'toEth', 'haseth'], ['goes', 'toEth', 'goeseth'], ['does', 'toEth', 'doeseth'], ['says', 'toEth', 'sayseth'],
     ];
     out.fwdFails = fwdCases.filter(([w, d, exp]) => translate(w, d) !== exp).map(c => ({ in: c[0], exp: c[2], got: translate(c[0], c[1]) }));
 
@@ -22,10 +23,11 @@ import { translate, loadDictionary } from './js/translator.js';
       ['quicketh', 'toEn', 'quick'], ['overeth', 'toEn', 'over'], ['lazyeth', 'toEn', 'lazy'],
       ['useth', 'toEn', 'us'], ['iseth', 'toEn', 'is'], ['foxeths', 'toEn', 'foxes'],
       ['citieths', 'toEn', 'cities'], ['classeths', 'toEn', 'classes'],
+      ['haseth', 'toEn', 'has'], ['goeseth', 'toEn', 'goes'], ['doeseth', 'toEn', 'does'], ['sayseth', 'toEn', 'says'],
     ];
     out.revFails = revCases.filter(([w, d, exp]) => translate(w, d) !== exp).map(c => ({ in: c[0], exp: c[2], got: translate(c[0], c[1]) }));
 
-    out.sentence = translate('The quick brown foxes jump over the lazy dogs. Things make us happy.', 'toEth');
+    out.sentence = translate('She has three dogs that go fast and the cats say hello.', 'toEth');
     out.roundTrip = translate(out.sentence, 'toEn');
   } catch (e) {
     out.ERROR = String(e && e.stack || e);

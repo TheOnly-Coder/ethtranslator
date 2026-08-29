@@ -15,7 +15,7 @@ Applied to each word's letter core (capital letters and punctuation are preserve
    - The stem follows the same rules, so plurals of `e`-stems also collapse to `eths`: *horses* → *horseths*, *trees* → *treeths*
 3. **Every other word** → just append `eth`. *dog* → *dogeth*, *cat* → *cateth*, *green* → *greeneth*
 
-A small exception list keeps genuinely-singular `s`-words (`is`, `as`, `across`, `class`, `bus`, …) from being mistaken for plurals, so *across* → *acrosseth* rather than *acrosseths*.
+An exception list keeps genuinely-singular `s`-words (`has`, `goes`, `does`, `says`, `is`, `as`, `across`, `class`, `bus`, …) from being mistaken for plurals, so *has* → *haseth* rather than *haeths*.
 
 ## Using it
 
@@ -29,9 +29,9 @@ Going Eth → English is slightly ambiguous: a word like *maketh* could come fro
 
 Round-tripping is exact for ordinary prose, e.g.:
 
-> *The brave knights ride horses across the green valleys.*
-> → *Theth braveth knighteths rideth horseths acrosseth theth greeneth valleyeths.*
-> → *The brave knights ride horses across the green valleys.*
+> *She has three dogs that go fast and the cats say hello.*
+> → *Sheth haseth threeth dogeths thateth goeth fasteth andeth theth cateths sayeth helloeth.*
+> → *She has three dogs that go fast and the cats say hello.*
 
 ## Tech
 

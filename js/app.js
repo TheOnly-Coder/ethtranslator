@@ -92,10 +92,7 @@ document.addEventListener('keydown', (e) => {
 
 // boot
 render();
-loadDictionary((n) => {
-  if (n) statusEl.textContent = `Loaded ${n.toLocaleString()}-word dictionary for accurate reverse translation.`;
-  else statusEl.textContent = 'Word list unavailable - reverse translation will be rule-based only.';
-  // re-translate once the map is ready, in case input already exists
+loadDictionary(() => {
+  // re-translate once the reverse map is ready, in case input already exists
   if (leftEl.value) run();
-  setTimeout(() => { statusEl.textContent = ''; }, 4500);
 });

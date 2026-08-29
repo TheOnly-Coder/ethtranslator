@@ -17,6 +17,8 @@
 const T = {};
 
 // common words ending in "s" that are NOT plurals - skip the s-rule
+// (covers the auxiliary / 3rd-person verbs that would otherwise shed their s
+//  and produce nonsense stems like "haeths")
 const NON_PLURAL_S = new Set([
   'is', 'as', 'his', 'this', 'thus', 'us', 'was', 'gas', 'bus', 'yes', 'plus',
   'minus', 'atlas', 'boss', 'cross', 'dress', 'class', 'glass', 'grass', 'loss',
@@ -25,6 +27,7 @@ const NON_PLURAL_S = new Set([
   'canvas', 'perhaps', 'unless', 'towards', 'always', 'news', 'lens', 'hers',
   'ours', 'yours', 'its', 'chaos', 'campus', 'bonus', 'status', 'focus', 'virus',
   'octopus', 'census', 'corpus', 'genus', 'opposite', 'subtle', 'nimbus', 'radius',
+  'has', 'goes', 'does', 'says',
 ]);
 
 function capsInfo(word) {
