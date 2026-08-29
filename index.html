@@ -39,24 +39,6 @@
     overflow-x: hidden;
   }
 
-  /* hard purple scanline overlay — pure 2D, no gradients on content */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background:
-      repeating-linear-gradient(
-        0deg,
-        transparent 0,
-        transparent 2px,
-        rgba(106, 0, 184, 0.05) 2px,
-        rgba(106, 0, 184, 0.05) 4px
-      );
-    z-index: 9999;
-  }
-
-
   /* page layout */
   .wrap {
     max-width: 1100px;
