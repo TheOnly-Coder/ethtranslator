@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eth Translator</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%232a2317'/><text x='50' y='68' font-family='Georgia' font-size='52' fill='%23c9a14a' text-anchor='middle'>E</text></svg>">
+<link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+<div class="page">
+  <header>
+    <h1>Eth Translator</h1>
+    <p class="subtitle">A tongue woven from English, where every word ends in <em>eth</em>.</p>
+  </header>
+
+  <main class="translator">
+    <div class="pane">
+      <div class="pane-head">
+        <span class="lang" id="leftLang">English</span>
+        <span class="count" id="leftCount">0 words</span>
+      </div>
+      <textarea id="left" placeholder="Type here..." spellcheck="false" autocomplete="off"></textarea>
+      <div class="pane-foot">
+        <button id="clearBtn" type="button" title="Clear text">Clear</button>
+      </div>
+    </div>
+
+    <div class="swap">
+      <button id="swapBtn" type="button" title="Swap languages" aria-label="Swap languages">&#8649;</button>
+    </div>
+
+    <div class="pane">
+      <div class="pane-head">
+        <span class="lang" id="rightLang">Eth</span>
+        <span class="count" id="rightCount"></span>
+      </div>
+      <textarea id="right" placeholder="Translation appears here..." spellcheck="false" autocomplete="off" readonly></textarea>
+      <div class="pane-foot">
+        <button id="copyBtn" type="button" title="Copy translation">Copy</button>
+        <button id="sampleBtn" type="button" title="Try a sample">Sample</button>
+      </div>
+    </div>
+  </main>
+
+  <p class="status" id="status"></p>
+
+  <section class="rules" aria-label="How Eth works">
+    <h2>How the language of Eth works</h2>
+    <ol>
+      <li>If a word <strong>ends in &ldquo;e&rdquo;</strong>, only <code>th</code> is appended &mdash; <em>make</em> &rarr; <em>maketh</em>, <em>the</em> &rarr; <em>theth</em>.</li>
+      <li>If a word is <strong>plural ending in &ldquo;s&rdquo;</strong>, the <code>s</code> moves to the very end, after <code>eth</code> &mdash; <em>Things</em> &rarr; <em>Thingeths</em>, <em>dogs</em> &rarr; <em>dogeths</em>.</li>
+      <li><strong>Every other word</strong> simply gets <code>eth</code> added &mdash; <em>dog</em> &rarr; <em>dogeth</em>, <em>cat</em> &rarr; <em>cateth</em>.</li>
+    </ol>
+    <p class="note">Capital letters and punctuation are preserved. Translating <em>back</em> to English is best-effort: because <em>make</em> and <em>mak</em> would both encode as <em>maketh</em>, the reverse pass leans on a 10,000-word English list to pick the right one &mdash; uncommon words may land slightly off.</p>
+  </section>
+
+  <footer>
+    <a href="https://github.com/TheOnly-Coder/ethtranslator" target="_blank" rel="noopener">View source on GitHub</a>
+  </footer>
+</div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
