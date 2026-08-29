@@ -330,7 +330,19 @@ function transformWord(word, dir) {
     const isSingularS = SINGULAR_S_WORDS.has(lower);
     // Rule 2 (skipped for singular-s exceptions): word ends in 's' -> plural
     if (!isSingularS && lower.length > 1 && lower.endsWith('s')) {
-      result = lower.slice(0, -1) + 'eth' + 's';
+      // Strip the plural 's' to get the stem, then apply Rule 1 / Rule 3
+      // to the STEM itself (so plurals of e-stems get 'eths', not 'eeths'):
+      //   "trees"  -> stem "tree"  -> Rule 1 -> "treeth"  -> +s -> "treeths"
+      //   "horses" -> stem "horse" -> Rule 1 -> "horseth" -> +s -> "horseths"
+      //   "apples" -> stem "apple" -> Rule 1 -> "appleth" -> +s -> "appleths"
+      //   "dogs"   -> stem "dog"   -> Rule 3 -> "dogeth"  -> +s -> "dogeths"
+      //   "Things" -> stem "Thing" -> Rule 3 -> "Thingeth"-> +s -> "Thingeths"
+      const stem = lower.slice(0, -1);
+      if (stem.endsWith('e')) {
+        result = stem + 'th' + 's';      // Rule 1 e-stem plural  ->  Xeths
+      } else {
+        result = stem + 'eth' + 's';    // Rule 3 non-e-stem plural -> Yeths
+      }
     }
     // Rule 1: word ends in 'e' -> add only 'th'
     else if (lower.endsWith('e')) {
